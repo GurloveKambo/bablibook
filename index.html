@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffd166">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jastaj & Babli">
+<title>Jastaj &amp; Babli</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1d16}
+#stage{position:fixed;inset:0;overflow:hidden}
+.page{position:absolute;inset:0;display:none;overflow:hidden}
+.page.active{display:block}
+.page .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(28px) brightness(.82) saturate(1.15);transform:scale(1.1)}
+.page img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;animation:alive 9s ease-in-out infinite alternate}
+@keyframes alive{from{transform:scale(1) translateY(0)}to{transform:scale(1.045) translateY(-.6%)}}
+.page.from-right{animation:inR .5s ease}.page.from-left{animation:inL .5s ease}
+@keyframes inR{from{transform:translateX(70px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes inL{from{transform:translateX(-70px);opacity:.2}to{transform:none;opacity:1}}
+.page.bounce img.art{animation:bounce .65s ease,alive 9s .65s ease-in-out infinite alternate}
+@keyframes bounce{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-.6deg)}65%{transform:scale(1.04) rotate(.6deg)}100%{transform:scale(1.02)}}
+#prev,#next{position:fixed;top:0;bottom:0;width:17vw;z-index:20;border:0;background:transparent;cursor:pointer;padding:0}
+#prev{left:0}#next{right:0}
+#prev i,#next i{position:absolute;top:50%;transform:translateY(-50%);width:9vmin;height:9vmin;border-radius:50%;background:rgba(255,255,255,.55);color:rgba(90,50,20,.8);font-style:normal;font-size:6.5vmin;line-height:9vmin;text-align:center;box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.25)}
+#prev i{left:1.6vmin}#next i{right:1.6vmin}
+#dots{position:fixed;left:0;right:0;bottom:2vmin;z-index:21;display:flex;justify-content:center;gap:.9vmin;pointer-events:none;flex-wrap:wrap;padding:0 18vw}
+#dots b{width:1.6vmin;height:1.6vmin;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 .2vmin .6vmin rgba(0,0,0,.3)}
+#dots b.on{background:#fff;transform:scale(1.4)}
+.particle{position:fixed;z-index:30;pointer-events:none;font-size:5.5vmin;animation:burst 1.05s ease-out forwards;text-shadow:0 .3vmin .8vmin rgba(0,0,0,.3)}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(1.7) rotate(45deg);opacity:0}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Jastaj and Babli picture book"></main>
+<button id="prev" aria-label="Previous page"><i>‹</i></button>
+<button id="next" aria-label="Next page"><i>›</i></button>
+<div id="dots"></div>
+<script>
+// Each page: illustration + sounds that cycle on every tap in the middle of the page.
+const PAGES=[
+['cover',['melody:hello','pop']],
+['wake',['melody:sun','birds']],
+['brush',['brush','bubble','bubble']],
+['breakfast',['note:523','note:587','note:659','note:784']],
+['shoes',['steps','pop']],
+['farm',['animal:cow','animal:dog','animal:rooster']],
+['pond',['animal:duck','animal:frog','animal:cat']],
+['fish',['melody:fish','splash']],
+['peacock',['melody:peacock']],
+['parrot',['melody:parrot','note:880']],
+['dhol',['melody:dhol']],
+['balloons',['balloon:523','balloon:659','balloon:784']],
+['blocks',['note:523','note:587','note:659','note:784','note:880']],
+['apples',['note:659','note:784','note:880','pop']],
+['tools',['drill','hammer','drill']],
+['vehicles',['car','train','bus','plane']],
+['music',['melody:keys','drum','bell']],
+['garden',['melody:butterfly','splash']],
+['rain',['splash','splash','melody:rain']],
+['beach',['splash','gull','splash']],
+['roti',['pop','melody:roti']],
+['bath',['bubble','ducktoy','splash','bubble']],
+['reading',['pageturn','melody:reading']],
+['bedtime',['melody:lullaby']]
+];
+const stage=document.getElementById('stage'),dots=document.getElementById('dots');
+let cur=0;const tapCount=PAGES.map(()=>0);
+PAGES.forEach(([name],i)=>{
+  const s=document.createElement('section');s.className='page';
+  s.innerHTML=`<div class="bg" style="background-image:url(assets/pages/${name}.jpg)"></div><img class="art" src="assets/pages/${name}.jpg" alt="" ${i>2?'loading="lazy"':''}>`;
+  stage.appendChild(s);dots.appendChild(document.createElement('b'));
+});
+const pageEls=[...document.querySelectorAll('.page')],dotEls=[...document.querySelectorAll('#dots b')];
+function show(n,dir=1){
+  cur=Math.max(0,Math.min(PAGES.length-1,n));
+  pageEls.forEach((p,i)=>{p.classList.toggle('active',i===cur);p.classList.remove('from-right','from-left','bounce');if(i===cur)p.classList.add(dir>=0?'from-right':'from-left')});
+  dotEls.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  [cur+1,cur-1].forEach(i=>{if(PAGES[i])new Image().src=`assets/pages/${PAGES[i][0]}.jpg`});
+}
+document.getElementById('next').addEventListener('click',e=>{e.stopPropagation();blip(720);show(cur+1,1)});
+document.getElementById('prev').addEventListener('click',e=>{e.stopPropagation();blip(520);show(cur-1,-1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1,1);if(e.key==='ArrowLeft')show(cur-1,-1)});
+let tx=null;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>70)show(cur+(dx<0?1:-1),dx<0?1:-1);tx=null},{passive:true});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+let AC;const ac=()=>AC??=new(window.AudioContext||window.webkitAudioContext)();
+function tone(f,d=.35,type='sine',delay=0,vol=.22,slide){const c=ac(),t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d=.25,delay=0,vol=.15,freq=1200){const c=ac(),t=c.currentTime+delay,b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=c.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start(t)}
+const blip=f=>{try{tone(f,.12,'sine',0,.07)}catch(e){}};
+const melodies={
+hello:[523,659,784,1046,784],sun:[392,523,659,784,659,523],fish:[523,587,659,587,523,440,523,587,659,784,659,587,523],
+peacock:[440,523,587,659,784,659,587,659,523,440],parrot:[784,659,784,880,784,659,587,659],
+keys:[523,587,659,784,880,784,659,587,523],butterfly:[659,784,880,784,659,587,659],
+rain:[659,587,523,587,659,659,659],roti:[440,523,440,523,587,523],
+reading:[392,440,523,440,392,330,392],lullaby:[523,659,784,659,880,784,659,587,523,440,523]};
+function play(spec){
+  const[k,v]=spec.split(':');
+  if(k==='animal'){const a=new Audio(`assets/sounds/${v}.mp3`);a.volume=.95;a.play().catch(()=>{})}
+  else if(k==='note')tone(+v,.55,'triangle',0,.26);
+  else if(k==='balloon'){tone(+v,.25,'sine',0,.26,+v*2);noise(.15,0,.2,1800)}
+  else if(k==='pop')tone(500,.18,'sine',0,.26,950);
+  else if(k==='bubble')tone(700+Math.random()*500,.22,'sine',0,.18,1400);
+  else if(k==='splash'){noise(.55,0,.18,700);tone(300,.4,'sine',.05,.1,150)}
+  else if(k==='brush'){for(let i=0;i<5;i++)noise(.12,i*.16,.12,3000)}
+  else if(k==='steps'){for(let i=0;i<4;i++)tone(140,.12,'sine',i*.22,.25,70)}
+  else if(k==='birds'){for(let i=0;i<4;i++)tone(1800+Math.random()*700,.14,'sine',i*.24,.09,2400)}
+  else if(k==='gull'){tone(1200,.35,'sawtooth',0,.05,800);tone(1200,.35,'sawtooth',.45,.05,800)}
+  else if(k==='pageturn')noise(.35,0,.14,2200);
+  else if(k==='drum'||k==='hammer'){tone(120,.25,'sine',0,.42,55);noise(.08,0,.15,900)}
+  else if(k==='bell'){tone(1568,.9,'sine',0,.22);tone(2093,.7,'sine',.02,.1)}
+  else if(k==='drill'){tone(90,.85,'sawtooth',0,.16,165);noise(.85,0,.08,2500)}
+  else if(k==='car'){tone(392,.28,'square',0,.14);tone(392,.35,'square',.35,.14)}
+  else if(k==='bus'){tone(262,.45,'square',0,.16);tone(262,.45,'square',.55,.16)}
+  else if(k==='train'){[659,659].forEach((f,i)=>tone(f,.5,'triangle',i*.45,.22));for(let i=0;i<6;i++)noise(.07,.2+i*.18,.1,500)}
+  else if(k==='plane'){noise(1.1,0,.14,500);tone(220,1,'sine',0,.08,440)}
+  else if(k==='ducktoy'){tone(600,.18,'square',0,.14,350);tone(600,.18,'square',.25,.14,350)}
+  else if(k==='melody'){
+    if(v==='dhol'){for(let i=0;i<10;i++){tone(i%2?185:95,.28,'sine',i*.3,.44,55);noise(.06,i*.3,.12,2000)}}
+    else (melodies[v]||[]).forEach((f,i)=>tone(f,.45,'triangle',i*.35,.24));
+  }
+}
+function burst(x,y){const icons=['⭐','❤️','✨','🌸','🎵','🫧'];for(let i=0;i<8;i++){const p=document.createElement('span');p.className='particle';p.textContent=icons[i%icons.length];p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--x',(Math.random()*260-130)+'px');p.style.setProperty('--y',(-70-Math.random()*150)+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}}
+stage.addEventListener('click',e=>{
+  ac().resume();
+  const sounds=PAGES[cur][1];
+  play(sounds[tapCount[cur]++%sounds.length]);
+  const p=pageEls[cur];p.classList.remove('bounce');void p.offsetWidth;p.classList.add('bounce');
+  burst(e.clientX,e.clientY);
+});
+show(0);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
