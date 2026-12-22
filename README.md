@@ -1,9 +1,9 @@
 # Jastaj & Babli — Storybook PWA
 
-A no-text, tap-through picture book for a two-year-old. Jastaj (cartoon) and Babli are the main characters across 24 full-page illustrations. On every page Jastaj and Babli are full-body characters doing the activity together: waking up, brushing teeth, breakfast, shoes, feeding farm animals (real cow/dog/rooster/duck/frog/cat sounds), Punjabi rhyme pages (machhli fish, peacock, parrot, dhol/bhangra dance), balloons, blocks, apple picking, building with tools, toy vehicles, music, gardening, rain puddles, beach, rolling rotis, bath, bedtime story, and sleep.
+A no-text, tap-through picture book for a two-year-old. Jastaj (cartoon) and Babli are the main characters across 18 full-page illustrations. On every page Jastaj and full-body Babli — in a pink Punjabi salwar kameez suit with dupatta — are doing the activity together: balloons, feeding farm animals (real cow/dog/rooster/duck/frog/cat sounds), Punjabi rhyme pages (machhli fish, peacock, parrot, dhol/bhangra dance), blocks, apple picking, building with tools, toy vehicles, music, gardening, rain puddles, beach, rolling rotis, bedtime story, and sleep.
 
 - Tap the **right side** for the next page, **left side** for the previous page. Swipe and arrow keys also work.
-- Tap the middle of the picture for sounds — keep tapping, sounds change (for example cow, then dog, then rooster).
+- Tap the middle of the picture and Jastaj and Babli slowly do the activity move for that page (dancing on the dhol page, swaying with the peacock, rolling on the roti page, slow breathing at bedtime) with its sound — keep tapping, sounds change (for example cow, then dog, then rooster). All movement is slow and gentle; there is also a very slow idle sway so the pages feel alive.
 - Works on iPhone and tablet, portrait or landscape. Installable and works offline after the first visit.
 - No real photos of Jastaj are included — he is a cartoon character.
 
